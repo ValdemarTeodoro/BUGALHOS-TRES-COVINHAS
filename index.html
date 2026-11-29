@@ -5,10 +5,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>BUGALHOS - TRÊS COVINHAS</title>
-
 <style>
 * { box-sizing: border-box; }
-
 body {
   margin: 0;
   overflow: hidden;
@@ -16,12 +14,10 @@ body {
   color: white;
   font-family: Arial, sans-serif;
 }
-
 canvas {
   display: block;
   touch-action: none;
 }
-
 #titulo {
   position: fixed;
   top: 10px;
@@ -32,7 +28,6 @@ canvas {
   text-shadow: 2px 2px 4px black;
   pointer-events: none;
 }
-
 #info {
   position: fixed;
   top: 45px;
@@ -43,7 +38,6 @@ canvas {
   line-height: 1.6;
   font-size: 13px;
 }
-
 #mensagem {
   position: fixed;
   top: 105px;
@@ -53,7 +47,6 @@ canvas {
   pointer-events: none;
   padding: 0 12px;
 }
-
 #controlos {
   position: fixed;
   bottom: 15px;
@@ -63,13 +56,11 @@ canvas {
   justify-content: space-between;
   align-items: end;
 }
-
 #movimento {
   display: grid;
   grid-template-columns: 55px 55px 55px;
   gap: 5px;
 }
-
 button {
   width: 55px;
   height: 55px;
@@ -80,18 +71,15 @@ button {
   font-size: 22px;
   touch-action: none;
 }
-
 #lancar {
   width: 95px;
   height: 70px;
   background: #a52c20;
   font-size: 16px;
 }
-
 #lancar:disabled {
   opacity: 0.4;
 }
-
 #forca {
   position: fixed;
   bottom: 105px;
@@ -102,7 +90,6 @@ button {
   border-radius: 8px;
   overflow: hidden;
 }
-
 #barra {
   width: 0%;
   height: 100%;
@@ -110,11 +97,8 @@ button {
 }
 </style>
 </head>
-
 <body>
-
 <div id="titulo">BUGALHOS — TRÊS COVINHAS</div>
-
 <div id="info">
   <div>Vez: <span id="vez">Tu</span></div>
   <div>Os teus berlindes ganhos: <span id="pontos">0</span></div>
@@ -123,49 +107,37 @@ button {
   <div>Amarelo: <span id="p2">0</span> |
        Verde: <span id="p3">0</span></div>
 </div>
-
 <div id="mensagem">
   É a tua vez! Prepara o lançamento.
 </div>
-
 <div id="forca">
   <div id="barra"></div>
 </div>
-
 <div id="controlos">
-
   <div id="movimento">
     <span></span>
     <button data-move="forward">▲</button>
     <span></span>
-
     <button data-move="left">◀</button>
     <button data-move="back">▼</button>
     <button data-move="right">▶</button>
   </div>
-
   <button id="lancar">SEGURAR<br>LANÇAR</button>
-
 </div>
-
 <script type="module">
-
 import * as THREE from
 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 
 // --------------------------------------------------
 // JOGADORES
 // --------------------------------------------------
-
 const jogadores = [
   { id: 0, nome: 'Tu', cor: 0xe53935 },
   { id: 1, nome: 'Azul', cor: 0x2479e8 },
   { id: 2, nome: 'Amarelo', cor: 0xf5d52d },
   { id: 3, nome: 'Verde', cor: 0x27bb70 }
 ];
-
 const pontos = [0, 0, 0, 0];
-
 let jogadorAtual = 0;
 let aguardarParagem = false;
 let tempoIA = 0;
@@ -180,48 +152,38 @@ const locaisIA = {
 // --------------------------------------------------
 // CENA
 // --------------------------------------------------
-
 const scene = new THREE.Scene();
-
 scene.background = new THREE.Color(0x87b9d5);
 scene.fog = new THREE.Fog(0x87b9d5, 25, 75);
 
 // --------------------------------------------------
 // CÂMARA
 // --------------------------------------------------
-
 const camera = new THREE.PerspectiveCamera(
   75,
   innerWidth / innerHeight,
   0.1,
   150
 );
-
 camera.position.set(0, 1.65, 9);
 scene.add(camera);
 
 // --------------------------------------------------
 // RENDERIZADOR
 // --------------------------------------------------
-
 const renderer = new THREE.WebGLRenderer({
   antialias: true
 });
-
 renderer.setSize(innerWidth, innerHeight);
-
 renderer.setPixelRatio(
   Math.min(window.devicePixelRatio, 2)
 );
-
 renderer.shadowMap.enabled = true;
-
 document.body.appendChild(renderer.domElement);
 
 // --------------------------------------------------
 // LUZES
 // --------------------------------------------------
-
 scene.add(
   new THREE.HemisphereLight(
     0xffffff,
@@ -229,21 +191,17 @@ scene.add(
     2
   )
 );
-
 const sol = new THREE.DirectionalLight(
   0xffffff,
   2
 );
-
 sol.position.set(-8, 15, 8);
 sol.castShadow = true;
-
 scene.add(sol);
 
 // --------------------------------------------------
 // TERRENO
 // --------------------------------------------------
-
 const terra = new THREE.Mesh(
   new THREE.PlaneGeometry(100, 100),
   new THREE.MeshStandardMaterial({
@@ -251,34 +209,26 @@ const terra = new THREE.Mesh(
     roughness: 1
   })
 );
-
 terra.rotation.x = -Math.PI / 2;
 terra.receiveShadow = true;
-
 scene.add(terra);
 
 // --------------------------------------------------
 // CONSTRUÇÕES DO PÁTIO
 // --------------------------------------------------
-
 function caixa(x, y, z, sx, sy, sz, cor) {
-
   const mesh = new THREE.Mesh(
     new THREE.BoxGeometry(sx, sy, sz),
     new THREE.MeshStandardMaterial({
       color: cor
     })
   );
-
   mesh.position.set(x, y, z);
   mesh.castShadow = true;
   mesh.receiveShadow = true;
-
   scene.add(mesh);
-
   return mesh;
 }
-
 caixa(0, 2, -23, 25, 4, 2, 0xd1b58b);
 caixa(-13, 2, -12, 2, 4, 22, 0xc3a77d);
 caixa(13, 2, -12, 2, 4, 22, 0xc3a77d);
@@ -286,15 +236,12 @@ caixa(13, 2, -12, 2, 4, 22, 0xc3a77d);
 // --------------------------------------------------
 // TRÊS COVINHAS
 // --------------------------------------------------
-
 const covinhas = [
   [-5, -3],
   [0, -9],
   [5, -3]
 ];
-
 for (const [x, z] of covinhas) {
-
   const buraco = new THREE.Mesh(
     new THREE.CylinderGeometry(
       0.48, 0.52, 0.08, 32
@@ -303,10 +250,8 @@ for (const [x, z] of covinhas) {
       color: 0x24170e
     })
   );
-
   buraco.position.set(x, 0.015, z);
   scene.add(buraco);
-
   const aro = new THREE.Mesh(
     new THREE.TorusGeometry(
       0.52, 0.07, 10, 32
@@ -315,21 +260,16 @@ for (const [x, z] of covinhas) {
       color: 0x684322
     })
   );
-
   aro.rotation.x = Math.PI / 2;
   aro.position.set(x, 0.06, z);
-
   scene.add(aro);
 }
 
 // --------------------------------------------------
 // MÃO DO JOGADOR
 // --------------------------------------------------
-
 const mao = new THREE.Group();
-
 camera.add(mao);
-
 mao.position.set(0.20, -0.42, -0.85);
 
 const palma = new THREE.Mesh(
@@ -338,7 +278,6 @@ const palma = new THREE.Mesh(
     color: 0xc58b63
   })
 );
-
 palma.scale.set(1, 0.65, 1.3);
 mao.add(palma);
 
@@ -348,7 +287,6 @@ const dedo = new THREE.Mesh(
     color: 0xd9a078
   })
 );
-
 dedo.position.set(-0.09, 0.07, -0.12);
 dedo.rotation.z = 0.5;
 mao.add(dedo);
@@ -361,18 +299,14 @@ const berlindeMao = new THREE.Mesh(
     roughness: 0.18
   })
 );
-
 berlindeMao.position.set(-0.04, 0.14, -0.25);
 mao.add(berlindeMao);
 
 // --------------------------------------------------
 // BERLINDES
 // --------------------------------------------------
-
 const bolas = [];
-
 function criarBerlinde(x, z, cor, owner) {
-
   const mesh = new THREE.Mesh(
     new THREE.SphereGeometry(0.22, 24, 18),
     new THREE.MeshStandardMaterial({
@@ -381,12 +315,9 @@ function criarBerlinde(x, z, cor, owner) {
       roughness: 0.2
     })
   );
-
   mesh.position.set(x, 0.22, z);
   mesh.castShadow = true;
-
   scene.add(mesh);
-
   const bola = {
     mesh: mesh,
     vel: new THREE.Vector3(0, 0, 0),
@@ -394,9 +325,7 @@ function criarBerlinde(x, z, cor, owner) {
     ativa: true,
     capturada: false
   };
-
   bolas.push(bola);
-
   return bola;
 }
 
@@ -408,35 +337,27 @@ criarBerlinde(3, 2, jogadores[3].cor, 3);
 // --------------------------------------------------
 // INTERFACE
 // --------------------------------------------------
-
 const mensagem = document.getElementById('mensagem');
 const botaoLancar = document.getElementById('lancar');
 const barra = document.getElementById('barra');
 
 function atualizarInterface() {
-
   document.getElementById('vez').textContent =
     jogadores[jogadorAtual].nome;
-
   document.getElementById('pontos').textContent =
     pontos[0];
-
   for (let i = 0; i < 4; i++) {
     document.getElementById('p' + i).textContent =
       pontos[i];
   }
-
   botaoLancar.disabled =
     jogadorAtual !== 0 || aguardarParagem;
 }
 
 function passarVez() {
-
   jogadorAtual = (jogadorAtual + 1) % 4;
-
   aguardarParagem = false;
   tempoIA = 0;
-
   if (jogadorAtual === 0) {
     mensagem.textContent = 'É a tua vez! Prepara o lançamento.';
   } else {
@@ -445,19 +366,15 @@ function passarVez() {
       jogadores[jogadorAtual].nome +
       '...';
   }
-
   atualizarInterface();
 }
 
 // --------------------------------------------------
 // MOVIMENTO
 // --------------------------------------------------
-
 let yaw = 0;
 let pitch = 0;
-
 const teclas = {};
-
 const movimento = {
   forward: false,
   back: false,
@@ -466,18 +383,14 @@ const movimento = {
 };
 
 document.querySelectorAll('[data-move]').forEach(btn => {
-
   const nome = btn.dataset.move;
-
   btn.addEventListener('pointerdown', e => {
     e.preventDefault();
     movimento[nome] = true;
   });
-
   function parar() {
     movimento[nome] = false;
   }
-
   btn.addEventListener('pointerup', parar);
   btn.addEventListener('pointerleave', parar);
   btn.addEventListener('pointercancel', parar);
@@ -486,7 +399,6 @@ document.querySelectorAll('[data-move]').forEach(btn => {
 addEventListener('keydown', e => {
   teclas[e.key.toLowerCase()] = true;
 });
-
 addEventListener('keyup', e => {
   teclas[e.key.toLowerCase()] = false;
 });
@@ -494,7 +406,6 @@ addEventListener('keyup', e => {
 // --------------------------------------------------
 // OLHAR À VOLTA
 // --------------------------------------------------
-
 let aOlhar = false;
 let px = 0;
 let py = 0;
@@ -504,22 +415,16 @@ renderer.domElement.addEventListener('pointerdown', e => {
   px = e.clientX;
   py = e.clientY;
 });
-
 addEventListener('pointerup', () => {
   aOlhar = false;
 });
-
 addEventListener('pointermove', e => {
-
   if (!aOlhar) return;
-
   yaw -= (e.clientX - px) * 0.004;
   pitch -= (e.clientY - py) * 0.004;
-
   pitch = THREE.MathUtils.clamp(
     pitch, -1.1, 1.1
   );
-
   px = e.clientX;
   py = e.clientY;
 });
@@ -527,53 +432,40 @@ addEventListener('pointermove', e => {
 // --------------------------------------------------
 // LANÇAMENTO
 // --------------------------------------------------
-
 let aCarregar = false;
 let tempoCarga = 0;
 
 function comecarCarga(e) {
-
   e.preventDefault();
-
   if (
     jogadorAtual !== 0 ||
     aguardarParagem ||
     aCarregar
   ) return;
-
   aCarregar = true;
   tempoCarga = 0;
 }
 
 function terminarCarga(e) {
-
   e.preventDefault();
-
   if (!aCarregar) return;
-
   aCarregar = false;
-
   if (jogadorAtual !== 0 || aguardarParagem) {
     barra.style.width = '0%';
     return;
   }
-
   const forca = Math.min(
     6 + tempoCarga * 12,
     22
   );
-
   const direcao = new THREE.Vector3();
-
   camera.getWorldDirection(direcao);
-
   lançarBerlinde(
     forca,
     0,
     camera.position,
     direcao
   );
-
   barra.style.width = '0%';
 }
 
@@ -585,11 +477,8 @@ botaoLancar.addEventListener('pointercancel', terminarCarga);
 // --------------------------------------------------
 // FUNÇÃO GERAL DE LANÇAMENTO
 // --------------------------------------------------
-
 function lançarBerlinde(forca, owner, origem, direcao) {
-
   const direcaoFinal = direcao.clone().normalize();
-
   const mesh = new THREE.Mesh(
     new THREE.SphereGeometry(0.22, 24, 18),
     new THREE.MeshStandardMaterial({
@@ -598,12 +487,9 @@ function lançarBerlinde(forca, owner, origem, direcao) {
       roughness: 0.2
     })
   );
-
   mesh.position.copy(origem);
   mesh.position.addScaledVector(direcaoFinal, 0.8);
-
   scene.add(mesh);
-
   const bola = {
     mesh: mesh,
     vel: direcaoFinal
@@ -613,80 +499,57 @@ function lançarBerlinde(forca, owner, origem, direcao) {
     ativa: true,
     capturada: false
   };
-
   bolas.push(bola);
-
   aguardarParagem = true;
-
   if (owner === 0) {
-
     mao.position.z = -0.55;
     berlindeMao.visible = false;
-
     setTimeout(() => {
       mao.position.z = -0.85;
       berlindeMao.visible = true;
     }, 250);
-
     mensagem.textContent = 'Berlinde lançado!';
   } else {
-
     mensagem.textContent =
       jogadores[owner].nome + ' lançou o berlinde!';
   }
-
   atualizarInterface();
 }
 
 // --------------------------------------------------
 // INTELIGÊNCIA ARTIFICIAL
 // --------------------------------------------------
-
 function jogarComputador(owner) {
-
   const origem = locaisIA[owner].clone();
-
   // Procurar o berlinde adversário mais próximo
   let alvo = null;
   let menorDistancia = Infinity;
-
   for (const bola of bolas) {
-
     if (!bola.ativa) continue;
     if (bola.owner === owner) continue;
     if (bola.mesh.position.y < 0.15) continue;
-
     const distancia =
       origem.distanceTo(bola.mesh.position);
-
     if (distancia < menorDistancia) {
       menorDistancia = distancia;
       alvo = bola;
     }
   }
-
   let direcao;
-
   if (alvo) {
-
     direcao = alvo.mesh.position
       .clone()
       .sub(origem);
-
   } else {
-
     direcao = new THREE.Vector3(0, 0, -1);
   }
-
   direcao.y = 0;
   direcao.normalize();
-
   const forca = THREE.MathUtils.clamp(
     menorDistancia * 1.3,
     7,
     18
   );
-
   lançarBerlinde(
     forca,
     owner,
@@ -698,25 +561,20 @@ function jogarComputador(owner) {
 // --------------------------------------------------
 // FÍSICA
 // --------------------------------------------------
-
 const relogio = new THREE.Clock();
 
 function atualizar(dt) {
-
   const frente = new THREE.Vector3(
     -Math.sin(yaw),
     0,
     -Math.cos(yaw)
   );
-
   const lado = new THREE.Vector3(
     Math.cos(yaw),
     0,
     -Math.sin(yaw)
   );
-
   const andar = new THREE.Vector3();
-
   if (
     teclas.w ||
     teclas.arrowup ||
@@ -724,7 +582,6 @@ function atualizar(dt) {
   ) {
     andar.add(frente);
   }
-
   if (
     teclas.s ||
     teclas.arrowdown ||
@@ -732,7 +589,6 @@ function atualizar(dt) {
   ) {
     andar.sub(frente);
   }
-
   if (
     teclas.a ||
     teclas.arrowleft ||
@@ -740,7 +596,6 @@ function atualizar(dt) {
   ) {
     andar.sub(lado);
   }
-
   if (
     teclas.d ||
     teclas.arrowright ||
@@ -748,290 +603,45 @@ function atualizar(dt) {
   ) {
     andar.add(lado);
   }
-
   if (andar.length() > 0) {
     andar.normalize().multiplyScalar(5 * dt);
     camera.position.add(andar);
   }
-
   camera.position.x = THREE.MathUtils.clamp(
     camera.position.x, -11, 11
   );
-
   camera.position.z = THREE.MathUtils.clamp(
     camera.position.z, -20, 12
   );
-
   camera.rotation.order = 'YXZ';
   camera.rotation.y = yaw;
   camera.rotation.x = pitch;
 
   // Carregar força
   if (aCarregar) {
-
     tempoCarga += dt;
-
     const percentagem = Math.min(
       tempoCarga / 1.3 * 100,
       100
     );
-
     barra.style.width = percentagem + '%';
   }
 
   // ------------------------------------------------
   // MOVIMENTO DOS BERLINDES
   // ------------------------------------------------
-
   for (const bola of bolas) {
-
     if (!bola.ativa) continue;
-
     if (bola.vel.length() < 0.01) continue;
-
     bola.vel.y -= 9.8 * dt;
-
     bola.mesh.position.addScaledVector(
       bola.vel, dt
     );
-
     if (bola.mesh.position.y < 0.22) {
-
       bola.mesh.position.y = 0.22;
-
       if (bola.vel.y < -0.5) {
         bola.vel.y = Math.abs(bola.vel.y) * 0.35;
       } else {
         bola.vel.y = 0;
       }
-
-      bola.vel.x *= Math.pow(0.985, dt * 60);
-      bola.vel.z *= Math.pow(0.985, dt * 60);
-
-      if (
-        Math.abs(bola.vel.x) < 0.025 &&
-        Math.abs(bola.vel.z) < 0.025
-      ) {
-        bola.vel.x = 0;
-        bola.vel.z = 0;
-      }
-
-      if (Math.abs(bola.vel.y) < 0.5) {
-        bola.vel.y = 0;
-      }
-    }
-
-    bola.mesh.rotation.x += bola.vel.z * dt * 2;
-    bola.mesh.rotation.z -= bola.vel.x * dt * 2;
-
-    // Covinhas
-    for (const [x, z] of covinhas) {
-
-      const dx = bola.mesh.position.x - x;
-      const dz = bola.mesh.position.z - z;
-
-      if (
-        Math.hypot(dx, dz) < 0.38 &&
-        bola.mesh.position.y < 0.35
-      ) {
-        bola.vel.set(0, 0, 0);
-        bola.mesh.position.y = 0.08;
-      }
-    }
-  }
-
-  // ------------------------------------------------
-  // COLISÕES E CONQUISTAS
-  // ------------------------------------------------
-
-  for (let i = 0; i < bolas.length; i++) {
-
-    const a = bolas[i];
-
-    if (!a.ativa) continue;
-
-    for (let j = i + 1; j < bolas.length; j++) {
-
-      const b = bolas[j];
-
-      if (!b.ativa) continue;
-
-      if (
-        Math.abs(
-          a.mesh.position.y - b.mesh.position.y
-        ) > 0.38
-      ) continue;
-
-      const dx =
-        b.mesh.position.x - a.mesh.position.x;
-
-      const dz =
-        b.mesh.position.z - a.mesh.position.z;
-
-      const distancia = Math.hypot(dx, dz);
-      const distanciaMinima = 0.44;
-
-      if (distancia >= distanciaMinima) continue;
-
-      let nx = 1;
-      let nz = 0;
-
-      if (distancia > 0.0001) {
-        nx = dx / distancia;
-        nz = dz / distancia;
-      }
-
-      // Separar os berlindes
-      const sobreposicao =
-        distanciaMinima - distancia;
-
-      a.mesh.position.x -= nx * sobreposicao * 0.5;
-      a.mesh.position.z -= nz * sobreposicao * 0.5;
-
-      b.mesh.position.x += nx * sobreposicao * 0.5;
-      b.mesh.position.z += nz * sobreposicao * 0.5;
-
-      const velocidadeRelativaX = b.vel.x - a.vel.x;
-      const velocidadeRelativaZ = b.vel.z - a.vel.z;
-
-      const velocidadeImpacto =
-        velocidadeRelativaX * nx +
-        velocidadeRelativaZ * nz;
-
-      if (velocidadeImpacto < 0) {
-
-        // Guardar as velocidades antes do impacto
-        const velocidadeA =
-          a.vel.x * nx + a.vel.z * nz;
-
-        const velocidadeB =
-          b.vel.x * nx + b.vel.z * nz;
-
-        // Conquista de berlinde
-        if (
-          Math.abs(velocidadeImpacto) > 1.5 &&
-          a.owner !== b.owner
-        ) {
-
-          const atacante =
-            velocidadeA > velocidadeB ? a : b;
-
-          const alvo =
-            atacante === a ? b : a;
-
-          if (!alvo.capturada) {
-
-            const antigoDono = alvo.owner;
-
-            alvo.owner = atacante.owner;
-            alvo.capturada = true;
-
-            // Atualizar a cor do berlinde conquistado
-            alvo.mesh.material.color.setHex(
-              jogadores[atacante.owner].cor
-            );
-
-            pontos[atacante.owner]++;
-
-            atualizarInterface();
-
-            mensagem.textContent =
-              jogadores[atacante.owner].nome +
-              ' conquistou um berlinde de ' +
-              jogadores[antigoDono].nome + '!';
-          }
-        }
-
-        // Transferência de velocidade
-        const elasticidade = 0.72;
-
-        const impulso =
-          -(1 + elasticidade) *
-          velocidadeImpacto / 2;
-
-        a.vel.x -= impulso * nx;
-        a.vel.z -= impulso * nz;
-
-        b.vel.x += impulso * nx;
-        b.vel.z += impulso * nz;
-      }
-    }
-  }
-
-  // ------------------------------------------------
-  // TURNO DOS COMPUTADORES
-  // ------------------------------------------------
-
-  if (
-    jogadorAtual !== 0 &&
-    !aguardarParagem
-  ) {
-
-    tempoIA += dt;
-
-    if (tempoIA > 1.2) {
-      jogarComputador(jogadorAtual);
-    }
-  }
-
-  // ------------------------------------------------
-  // VERIFICAR SE OS BERLINDES PARARAM
-  // ------------------------------------------------
-
-  if (aguardarParagem) {
-
-    let todosParados = true;
-
-    for (const bola of bolas) {
-
-      if (!bola.ativa) continue;
-
-      if (bola.vel.length() > 0.06) {
-        todosParados = false;
-        break;
-      }
-    }
-
-    if (todosParados) {
-      passarVez();
-    }
-  }
-}
-
-// --------------------------------------------------
-// CICLO DO JOGO
-// --------------------------------------------------
-
-function animar() {
-
-  requestAnimationFrame(animar);
-
-  const dt = Math.min(
-    relogio.getDelta(),
-    0.04
-  );
-
-  atualizar(dt);
-
-  renderer.render(scene, camera);
-}
-
-atualizarInterface();
-animar();
-
-// --------------------------------------------------
-// REDIMENSIONAR ECRÃ
-// --------------------------------------------------
-
-addEventListener('resize', () => {
-
-  camera.aspect = innerWidth / innerHeight;
-  camera.updateProjectionMatrix();
-
-  renderer.setSize(innerWidth, innerHeight);
-});
-
-</script>
-</body>
-</html>
-
+      bola.vel.x *=
